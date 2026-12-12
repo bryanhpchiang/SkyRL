@@ -656,6 +656,10 @@ class MegatronStrategy(DistributedStrategy):
             for store in disk_state_stores(optimizer):
                 store.load_from(os.path.join(ckpt_dir, OFFLOAD_TO_DISK_CHECKPOINT_SUBDIR))
             self.print("Loaded optimizer state dict.")
+        elif optimizer:
+            with _without_stub_optimizers(optimizer):
+                optimizer.reload_model_params()
+            self.print("Reloaded optimizer FP32 master params from loaded model weights.")
 
         if scheduler and load_lr_scheduler_states:
             assert (
